@@ -13,6 +13,7 @@ import {
     annualNoiFromAnnualLease,
     applyNoiToPricePerSqft,
     incomeVariablesForMode,
+    sqftGrossFromAnnualNoi,
 } from '../utils/incomeMode';
 import './DynamicTable.scss';
 import { useState } from 'react';
@@ -64,7 +65,13 @@ const PricePerSQFTCalculatorIndustrial = ({ isMobile, page }: { isMobile: boolea
     const { incomeMode, noiMode, annualNoi, setAnnualNoi, setMode } = useIncomeMode(
         page,
         queryParams,
-        derivedAnnualNoi
+        derivedAnnualNoi,
+        (annualNoiValue) => {
+            const gross = sqftGrossFromAnnualNoi(annualNoiValue);
+            setAnnualLeaseRatesPerSQFT(gross.annualLeaseRatesPerSQFT);
+            setLeasableSQFT(gross.leasableSQFT);
+            setExpensePercentage(gross.expensePercentage);
+        }
     );
     const showPropertyTotals = noiMode || showTotalValues;
 

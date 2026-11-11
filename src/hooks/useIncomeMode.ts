@@ -1,8 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { usePersistedState2 } from './usePersistedState';
 import { DEFAULT_VALUES } from '../utils/constants';
 import { EAllStates, EPageNames } from '../utils/types';
 import {
-  INCOME_MODE_NOI,
   formatAnnualNoi,
   isNoiMode,
   type IncomeMode,
@@ -12,7 +12,8 @@ import { removeCommas } from '../utils/utils';
 export function useIncomeMode(
   page: EPageNames,
   queryParams: URLSearchParams,
-  derivedAnnualNoi: number
+  derivedAnnualNoi: number,
+  syncGrossFromAnnualNoi: (annualNoi: number) => void
 ) {
   const defaults = DEFAULT_VALUES[page];
   const [incomeMode, setIncomeMode] = usePersistedState2(
@@ -29,13 +30,26 @@ export function useIncomeMode(
   );
 
   const noiMode = isNoiMode(incomeMode);
+  const syncRef = useRef(syncGrossFromAnnualNoi);
+  syncRef.current = syncGrossFromAnnualNoi;
 
   const setMode = (next: IncomeMode) => {
-    if (next === INCOME_MODE_NOI && removeCommas(annualNoi) <= 0 && derivedAnnualNoi > 0) {
+    const nextIsNoi = isNoiMode(next);
+    if (nextIsNoi === noiMode) {
+      return;
+    }
+    if (nextIsNoi) {
       setAnnualNoi(formatAnnualNoi(derivedAnnualNoi));
     }
     setIncomeMode(next);
   };
+
+  useEffect(() => {
+    if (!noiMode) {
+      return;
+    }
+    syncRef.current(removeCommas(annualNoi));
+  }, [noiMode, annualNoi]);
 
   return {
     incomeMode,

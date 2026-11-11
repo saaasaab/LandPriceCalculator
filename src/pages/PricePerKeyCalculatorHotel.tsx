@@ -12,6 +12,7 @@ import { calculatePricePerKey, PricePerKeyInputs } from '../utils/pricePerKeyCal
 import {
     annualNoiFromHotel,
     applyNoiToPricePerKey,
+    hotelGrossFromAnnualNoi,
     incomeVariablesForMode,
 } from '../utils/incomeMode';
 
@@ -67,7 +68,14 @@ const HotelPriceCalculator = ({ isMobile, page }: { isMobile: boolean; page: EPa
     const { incomeMode, noiMode, annualNoi, setAnnualNoi, setMode } = useIncomeMode(
         page,
         queryParams,
-        derivedAnnualNoi
+        derivedAnnualNoi,
+        (annualNoiValue) => {
+            const gross = hotelGrossFromAnnualNoi(annualNoiValue);
+            setAdr(gross.adr);
+            setRooms(gross.rooms);
+            setVacancy(gross.vacancy);
+            setExpensePercentage(gross.expensePercentage);
+        }
     );
 
     const params: {

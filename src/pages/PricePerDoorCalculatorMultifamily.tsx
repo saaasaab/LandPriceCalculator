@@ -12,6 +12,7 @@ import { calculatePricePerDoor, PricePerDoorInputs } from '../utils/pricePerDoor
 import {
     annualNoiFromMonthlyRent,
     applyNoiToPricePerDoor,
+    doorGrossFromAnnualNoi,
     incomeVariablesForMode,
 } from '../utils/incomeMode';
 
@@ -61,7 +62,13 @@ const ResidentialPriceCalculator = ({ isMobile, page }: { isMobile: boolean; pag
     const { incomeMode, noiMode, annualNoi, setAnnualNoi, setMode } = useIncomeMode(
         page,
         queryParams,
-        derivedAnnualNoi
+        derivedAnnualNoi,
+        (annualNoiValue) => {
+            const gross = doorGrossFromAnnualNoi(annualNoiValue);
+            setRents(gross.rents);
+            setUnits(gross.units);
+            setExpensePercentage(gross.expensePercentage);
+        }
     );
 
     const params: {
@@ -185,17 +192,19 @@ const ResidentialPriceCalculator = ({ isMobile, page }: { isMobile: boolean; pag
                 />
                 <InputRow
                     isMobile={isMobile}
-                    setInput={value => setNumberOfYears(value)}
-                    cellValues={["Financing Term (Years)", numberOfYears]}
-                    description="How many years is is the loan amortizing for"
-                />
-                <InputRow
-                    isMobile={isMobile}
                     setInput={value => setDownPayment(value)}
                     cellValues={["Down Payment (%)", downPayment]}
                     description="The down payment needed from the bank for the loan."
                     isPercent={true}
                 />
+                
+                <InputRow
+                    isMobile={isMobile}
+                    setInput={value => setNumberOfYears(value)}
+                    cellValues={["Financing Term (Years)", numberOfYears]}
+                    description="How many years is is the loan amortizing for"
+                />
+                
                 <InputRow
                     isMobile={isMobile}
                     setInput={value => setCashOnCashReturn(value)}

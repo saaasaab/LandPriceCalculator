@@ -158,6 +158,8 @@ export enum EAllStates {
     downPayment = "downPayment",
     buyersAgentFee = "buyersAgentFee",
     incomeMode = "incomeMode",
+    listingLink = "listingLink",
+    projectNotes = "projectNotes",
 
     // FOR THE MULTI FAMILY ANALYSIS
     purchasePrice = "purchasePrice",

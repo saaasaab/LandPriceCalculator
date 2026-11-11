@@ -69,13 +69,71 @@ export const collectPageInputs = (page: EPageNames): Record<string, unknown> => 
 };
 
 export const applyPageInputs = (page: EPageNames, inputs: Record<string, unknown>): void => {
-  for (const [key, value] of Object.entries(inputs)) {
+  const defaults = DEFAULT_VALUES[page] ?? {};
+  const nextInputs = { ...defaults, ...inputs };
+  for (const [key, value] of Object.entries(nextInputs)) {
     localStorage.setItem(`${page}_${key}`, JSON.stringify(value));
   }
 };
 
 export const setPageInputs = (page: EPageNames, inputs: Record<string, unknown>): void => {
   applyPageInputs(page, inputs);
+};
+
+export type SavedProjectSort = 'date-desc' | 'date-asc' | 'name-asc' | 'name-desc';
+
+const PROJECT_SORT_STORAGE_KEY = 'lpc-saved-projects-sort';
+
+export const readSavedProjectSort = (): SavedProjectSort => {
+  const stored = localStorage.getItem(PROJECT_SORT_STORAGE_KEY);
+  if (stored === 'date-asc' || stored === 'name-asc' || stored === 'name-desc') {
+    return stored;
+  }
+  return 'date-desc';
+};
+
+export const writeSavedProjectSort = (sort: SavedProjectSort): void => {
+  localStorage.setItem(PROJECT_SORT_STORAGE_KEY, sort);
+};
+
+export const sortSavedProjects = <T extends { title: string; updatedAt: string }>(
+  projects: T[],
+  sort: SavedProjectSort
+): T[] => {
+  const sorted = [...projects];
+  sorted.sort((left, right) => {
+    if (sort === 'name-asc' || sort === 'name-desc') {
+      const byName = left.title.localeCompare(right.title, undefined, { sensitivity: 'base' });
+      if (sort === 'name-asc') {
+        return byName;
+      }
+      return -byName;
+    }
+
+    const leftTime = Date.parse(left.updatedAt) || 0;
+    const rightTime = Date.parse(right.updatedAt) || 0;
+    if (sort === 'date-asc') {
+      return leftTime - rightTime;
+    }
+    return rightTime - leftTime;
+  });
+  return sorted;
+};
+
+export const asStoredString = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (value == null) return '';
+  return String(value);
+};
+
+export const listingHref = (raw: string): string | null => {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.includes('.') && !trimmed.includes(' ')) {
+    return `https://${trimmed}`;
+  }
+  return null;
 };
 
 export const formatProjectDate = (dateString: string): string => {

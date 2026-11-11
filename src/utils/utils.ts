@@ -1,5 +1,10 @@
 import { OutputKeys } from "./constants";
-import { BuildingCalculationResult, EPageNames } from "./types";
+import { BuildingCalculationResult, EAllStates, EPageNames } from "./types";
+
+const SHARE_EXCLUDED_KEYS = new Set<string>([
+  EAllStates.listingLink,
+  EAllStates.projectNotes,
+]);
 
 export const getDefault = (
   page: EPageNames,
@@ -335,6 +340,7 @@ export const copyToClipboard = (
     (Object.keys(params) as Array<keyof typeof params>)
       .map((key) => {
         const value = params[key];
+        if (SHARE_EXCLUDED_KEYS.has(String(key))) return undefined;
         if (value === null || value === undefined || value === "") return undefined;
         return `${encodeURIComponent(String(key))}=${encodeURIComponent(serializeQueryParamValue(value))}`;
       })

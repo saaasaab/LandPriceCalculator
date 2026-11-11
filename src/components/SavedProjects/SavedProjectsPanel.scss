@@ -81,6 +81,79 @@
     }
   }
 
+  .project-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .listing-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .project-meta input,
+  .project-meta textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.875rem;
+    color: #0f172a;
+    font-family: inherit;
+    background: #fff;
+
+    &:focus {
+      outline: 2px solid #00bcd4;
+      border-color: #00bcd4;
+    }
+  }
+
+  .project-meta textarea {
+    min-height: 96px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+
+  .open-listing {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    border: 1px solid #00bcd4;
+    background: #e0f7fa;
+    color: #006978;
+    border-radius: 8px;
+    text-decoration: none;
+
+    &.is-disabled {
+      pointer-events: none;
+      opacity: 0.4;
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+  }
+
   .empty,
   .status {
     padding: 16px;
@@ -99,6 +172,35 @@
 
   .status.error {
     color: #dc2626;
+  }
+
+  .sort-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+
+    select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #0f172a;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
   }
 
   .list {

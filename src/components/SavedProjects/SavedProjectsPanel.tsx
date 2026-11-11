@@ -1,13 +1,26 @@
-import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, FolderOpen, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, ExternalLink, FolderOpen, Save, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { usePersistedState2 } from '../../hooks/usePersistedState';
 import { useSavedProjects } from '../../hooks/useSavedProjects';
-import { applyPageInputs, collectPageInputs, formatProjectDate } from '../../utils/projectStorage';
-import { EPageNames } from '../../utils/types';
+import {
+  applyPageInputs,
+  asStoredString,
+  collectPageInputs,
+  formatProjectDate,
+  listingHref,
+  readSavedProjectSort,
+  sortSavedProjects,
+  writeSavedProjectSort,
+  type SavedProjectSort,
+} from '../../utils/projectStorage';
+import { EAllStates, EPageNames } from '../../utils/types';
 import { routes } from '../Navbar';
 import SaveProjectDialog, { SaveProjectMode } from './SaveProjectDialog';
 import './SavedProjectsPanel.scss';
+
+const EMPTY_QUERY_PARAMS = new URLSearchParams();
 
 type SavedProjectsPanelProps = {
   page: EPageNames;
@@ -34,6 +47,20 @@ const SavedProjectsPanel = forwardRef<SavedProjectsPanelHandle, SavedProjectsPan
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [loadingProjectId, setLoadingProjectId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sort, setSort] = useState<SavedProjectSort>(readSavedProjectSort);
+  const [listingLink, setListingLink] = usePersistedState2(
+    page,
+    EAllStates.listingLink,
+    '',
+    EMPTY_QUERY_PARAMS
+  );
+  const [projectNotes, setProjectNotes] = usePersistedState2(
+    page,
+    EAllStates.projectNotes,
+    '',
+    EMPTY_QUERY_PARAMS
+  );
+  const listingUrl = listingHref(listingLink);
 
   useImperativeHandle(ref, () => ({
     clearActiveProject: () => setActiveProjectId(null),
@@ -54,9 +81,19 @@ const SavedProjectsPanel = forwardRef<SavedProjectsPanelHandle, SavedProjectsPan
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
+  const sortedProjects = useMemo(
+    () => sortSavedProjects(projects, sort),
+    [projects, sort]
+  );
+
   const activeProject = activeProjectId
     ? projects.find((project) => project.id === activeProjectId) ?? null
     : null;
+
+  const handleSortChange = (nextSort: SavedProjectSort) => {
+    setSort(nextSort);
+    writeSavedProjectSort(nextSort);
+  };
 
   const handleSave = async (title: string, mode: SaveProjectMode) => {
     const inputs = collectPageInputs(page);
@@ -77,6 +114,8 @@ const SavedProjectsPanel = forwardRef<SavedProjectsPanelHandle, SavedProjectsPan
     try {
       const project = await loadProject(projectId);
       applyPageInputs(page, project.inputs);
+      setListingLink(asStoredString(project.inputs.listingLink));
+      setProjectNotes(asStoredString(project.inputs.projectNotes));
       setActiveProjectId(projectId);
       onProjectLoad();
     } catch {
@@ -141,50 +180,108 @@ const SavedProjectsPanel = forwardRef<SavedProjectsPanelHandle, SavedProjectsPan
             <p>Log in to save and load your project history.</p>
             <Link to={routes.LOGIN}>Log in</Link>
           </div>
-        ) : isLoading ? (
-          <p className="status">Loading projects...</p>
         ) : error ? (
           <p className="status error">{error}</p>
-        ) : projects.length === 0 ? (
-          <div className="empty">
-            <p>No saved projects yet.</p>
-            <p>Save your current inputs to build a history for this calculator.</p>
-          </div>
         ) : (
           <>
-            {loadError ? <p className="status error">{loadError}</p> : null}
-            <ul className="list">
-              {projects.map((project) => (
-                <li
-                  key={project.id}
-                  className={`item ${activeProjectId === project.id ? 'active' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="load-btn"
-                    onClick={() => handleLoad(project.id)}
-                    disabled={loadingProjectId === project.id}
-                  >
-                    <span className="title">
-                      {loadingProjectId === project.id ? 'Loading...' : project.title}
+            <div className="project-meta">
+              <label className="field">
+                <span className="field-label">Listing link</span>
+                <div className="listing-row">
+                  <input
+                    type="text"
+                    inputMode="url"
+                    value={listingLink}
+                    onChange={(event) => setListingLink(event.target.value)}
+                    placeholder="https://"
+                    autoComplete="off"
+                  />
+                  {listingUrl ? (
+                    <a
+                      href={listingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="open-listing"
+                      aria-label="Open listing"
+                      title="Open listing"
+                    >
+                      <ExternalLink size={16} aria-hidden />
+                    </a>
+                  ) : (
+                    <span className="open-listing is-disabled" aria-hidden>
+                      <ExternalLink size={16} />
                     </span>
-                    <span className="date">
-                      {formatProjectDate(project.updatedAt)}
-                    </span>
-                  </button>
+                  )}
+                </div>
+              </label>
 
-                  <button
-                    type="button"
-                    className="delete-btn"
-                    onClick={() => handleDelete(project.id)}
-                    disabled={deletingId === project.id}
-                    aria-label={`Delete ${project.title}`}
+              <label className="field">
+                <span className="field-label">Notes</span>
+                <textarea
+                  value={projectNotes}
+                  onChange={(event) => setProjectNotes(event.target.value)}
+                  placeholder="Deal notes, walkthrough comments, next steps..."
+                  rows={4}
+                />
+              </label>
+            </div>
+
+            {isLoading ? (
+              <p className="status">Loading projects...</p>
+            ) : projects.length === 0 ? (
+              <div className="empty">
+                <p>No saved projects yet.</p>
+                <p>Save your current inputs to build a history for this calculator.</p>
+              </div>
+            ) : (
+              <>
+                {loadError ? <p className="status error">{loadError}</p> : null}
+                <label className="sort-row">
+                  <span>Sort</span>
+                  <select
+                    value={sort}
+                    onChange={(event) => handleSortChange(event.target.value as SavedProjectSort)}
                   >
-                    <Trash2 size={15} aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    <option value="date-desc">Newest</option>
+                    <option value="date-asc">Oldest</option>
+                    <option value="name-asc">Name A–Z</option>
+                    <option value="name-desc">Name Z–A</option>
+                  </select>
+                </label>
+                <ul className="list">
+                  {sortedProjects.map((project) => (
+                    <li
+                      key={project.id}
+                      className={`item ${activeProjectId === project.id ? 'active' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className="load-btn"
+                        onClick={() => handleLoad(project.id)}
+                        disabled={loadingProjectId === project.id}
+                      >
+                        <span className="title">
+                          {loadingProjectId === project.id ? 'Loading...' : project.title}
+                        </span>
+                        <span className="date">
+                          {formatProjectDate(project.updatedAt)}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="delete-btn"
+                        onClick={() => handleDelete(project.id)}
+                        disabled={deletingId === project.id}
+                        aria-label={`Delete ${project.title}`}
+                      >
+                        <Trash2 size={15} aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </>
         )
       ) : null}

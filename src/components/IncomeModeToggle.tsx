@@ -1,4 +1,4 @@
-import { INCOME_MODE_GROSS, INCOME_MODE_NOI, type IncomeMode } from '../utils/incomeMode';
+import { INCOME_MODE_GROSS, INCOME_MODE_NOI, isNoiMode, type IncomeMode } from '../utils/incomeMode';
 import './IncomeModeToggle.scss';
 
 type IncomeModeToggleProps = {
@@ -7,7 +7,7 @@ type IncomeModeToggleProps = {
 };
 
 const IncomeModeToggle = ({ value, onChange }: IncomeModeToggleProps) => {
-  const noiSelected = value === INCOME_MODE_NOI;
+  const noiSelected = isNoiMode(value);
 
   return (
     <div className="income-mode-toggle" role="group" aria-label="Income basis">

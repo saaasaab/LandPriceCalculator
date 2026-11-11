@@ -1,4 +1,4 @@
-import { roundAndLocalString } from './utils';
+import { formatNumberWithCommas, roundAndLocalString, roundToDecimal } from './utils';
 import type { PricePerDoorInputs } from './pricePerDoorCalculations';
 import type { PricePerSqftInputs } from './pricePerSqftCalculations';
 import type { PricePerKeyInputs } from './pricePerKeyCalculations';
@@ -49,6 +49,38 @@ export function formatAnnualNoi(value: number): string {
     return '0';
   }
   return roundAndLocalString(Math.round(value));
+}
+
+export function formatIncomeInput(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) {
+    return '0';
+  }
+  return formatNumberWithCommas(roundToDecimal(value, 2));
+}
+
+export function doorGrossFromAnnualNoi(annualNoi: number) {
+  return {
+    rents: formatIncomeInput(annualNoi / 12),
+    units: '1',
+    expensePercentage: '0',
+  };
+}
+
+export function sqftGrossFromAnnualNoi(annualNoi: number) {
+  return {
+    annualLeaseRatesPerSQFT: formatIncomeInput(annualNoi),
+    leasableSQFT: '1',
+    expensePercentage: '0',
+  };
+}
+
+export function hotelGrossFromAnnualNoi(annualNoi: number) {
+  return {
+    adr: formatIncomeInput(annualNoi / 365),
+    rooms: '1',
+    vacancy: '0',
+    expensePercentage: '0',
+  };
 }
 
 export function annualNoiFromMonthlyRent(

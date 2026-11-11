@@ -234,6 +234,8 @@ export const DEFAULT_VALUES_ZEROS = {
     preferredRate: "0",
     noi: "0",
     incomeMode: "gross",
+    listingLink: "",
+    projectNotes: "",
 
 }
 
