@@ -135,22 +135,22 @@ const HotelPriceCalculator = ({ isMobile, page }: { isMobile: boolean; page: EPa
     const simulationVariables = incomeVariablesForMode(PRICE_PER_KEY_VARIABLES, noiMode);
 
     const simulationColumns = noiMode
-        ? PRICE_PER_KEY_COLUMNS.filter((column) => column.id !== 'revPAR' && column.id !== 'pricePerKey')
-            .map((column) => {
-                if (column.id === 'operatingIncome') {
-                    return { ...column, label: 'Monthly NOI' };
-                }
-                if (column.id === 'mortgagePayment') {
-                    return { ...column, label: 'Monthly mortgage payment' };
-                }
-                if (column.id === 'cashFlowPerKey') {
-                    return { ...column, label: 'Monthly cash flow' };
-                }
-                if (column.id === 'roomRevenueMultiplier') {
-                    return { ...column, label: 'NOI multiple' };
-                }
-                return column;
-            })
+        ? PRICE_PER_KEY_COLUMNS.filter((column) => (
+            column.id !== 'revPAR'
+            && column.id !== 'pricePerKey'
+            && column.id !== 'roomRevenueMultiplier'
+        )).map((column) => {
+            if (column.id === 'operatingIncome') {
+                return { ...column, label: 'Monthly NOI' };
+            }
+            if (column.id === 'mortgagePayment') {
+                return { ...column, label: 'Monthly mortgage payment' };
+            }
+            if (column.id === 'cashFlowPerKey') {
+                return { ...column, label: 'Monthly cash flow' };
+            }
+            return column;
+        })
         : PRICE_PER_KEY_COLUMNS;
 
     return (
@@ -285,14 +285,14 @@ const HotelPriceCalculator = ({ isMobile, page }: { isMobile: boolean; page: EPa
                     helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNoMpWgbOK0f32XSoQ2eVfe8-JmhdiCHjTPVP1jb9TYud-plRzGgtsHoAYSQzEExSZQ-Qp0fDJyxVg/pub"}
                 />
 
-                <OutputRow
-                    isMobile={isMobile}
-                    cellValues={[noiMode ? "NOI multiple" : "Room Revenue Multiplier", roundToDecimal(roomRevenueMultiplier, 2) + "X"]}
-                    description={noiMode
-                        ? "The offer price divided by annual NOI."
-                        : "The room revenue multiplier is the offer price divided by annual occupied room revenue."}
-                    helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNOZB6PpTBa-0JePEknv2nrFYtA-sK4Yz_yrUD1kRVTC9DNplG1o5iQdzpN6-1ZpUyds0waI83EHPx/pub"}
-                />
+                {noiMode ? null : (
+                    <OutputRow
+                        isMobile={isMobile}
+                        cellValues={["Room Revenue Multiplier", roundToDecimal(roomRevenueMultiplier, 2) + "X"]}
+                        description="The room revenue multiplier is the offer price divided by annual occupied room revenue."
+                        helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNOZB6PpTBa-0JePEknv2nrFYtA-sK4Yz_yrUD1kRVTC9DNplG1o5iQdzpN6-1ZpUyds0waI83EHPx/pub"}
+                    />
+                )}
 
                 <OutputRow
                     isMobile={isMobile}

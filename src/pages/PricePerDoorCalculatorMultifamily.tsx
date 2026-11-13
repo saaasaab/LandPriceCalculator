@@ -124,7 +124,7 @@ const ResidentialPriceCalculator = ({ isMobile, page }: { isMobile: boolean; pag
     const simulationVariables = incomeVariablesForMode(PRICE_PER_DOOR_VARIABLES, noiMode);
 
     const simulationColumns = noiMode
-        ? PRICE_PER_DOOR_COLUMNS.map((column) => {
+        ? PRICE_PER_DOOR_COLUMNS.filter((column) => column.id !== 'grossRentMultiplier').map((column) => {
             if (column.id === 'pricePerUnit') {
                 return { ...column, label: 'Building value' };
             }
@@ -136,9 +136,6 @@ const ResidentialPriceCalculator = ({ isMobile, page }: { isMobile: boolean; pag
             }
             if (column.id === 'cashFlowPerUnit') {
                 return { ...column, label: 'Monthly cash flow' };
-            }
-            if (column.id === 'grossRentMultiplier') {
-                return { ...column, label: 'NOI multiple' };
             }
             return column;
         })
@@ -263,14 +260,14 @@ const ResidentialPriceCalculator = ({ isMobile, page }: { isMobile: boolean; pag
                     helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNoMpWgbOK0f32XSoQ2eVfe8-JmhdiCHjTPVP1jb9TYud-plRzGgtsHoAYSQzEExSZQ-Qp0fDJyxVg/pub"}
                 />
 
-                <OutputRow
-                    isMobile={isMobile}
-                    cellValues={[noiMode ? "NOI multiple" : "Gross Rent Multiplier", roundToDecimal(grossRentMultiplier, 2) + "X"]}
-                    description={noiMode
-                        ? "The offer price divided by annual NOI."
-                        : "The GRM is calculated by dividing the value of the property by the annual gross rents."}
-                    helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNOZB6PpTBa-0JePEknv2nrFYtA-sK4Yz_yrUD1kRVTC9DNplG1o5iQdzpN6-1ZpUyds0waI83EHPx/pub"}
-                />
+                {noiMode ? null : (
+                    <OutputRow
+                        isMobile={isMobile}
+                        cellValues={["Gross Rent Multiplier", roundToDecimal(grossRentMultiplier, 2) + "X"]}
+                        description="The GRM is calculated by dividing the value of the property by the annual gross rents."
+                        helpLink={"https://docs.google.com/document/d/e/2PACX-1vTNOZB6PpTBa-0JePEknv2nrFYtA-sK4Yz_yrUD1kRVTC9DNplG1o5iQdzpN6-1ZpUyds0waI83EHPx/pub"}
+                    />
+                )}
 
                 <OutputRow
                     isMobile={isMobile}
