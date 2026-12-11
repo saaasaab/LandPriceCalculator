@@ -20,6 +20,7 @@ export const routes = {
   CUT_FILL_CALCULATOR: toolPath("cut-fill-calculator"),
   TOPOLOGY_ANALYSIS: toolPath("topology-analysis"),
   SUBDIVISION_GENERATOR: toolPath("subdivision-generator"),
+  STIPPLE: toolPath("stipple"),
   HOUSE_FLIPPING_CALCULATOR: toolPath("house-flipping-calculator"),
   CONSTRUCTION_LOAN_CALCULATOR: toolPath("construction-loan-calculator"),
   HOME_MORTGAGE_CALCULATOR: toolPath("home-mortgage-calculator"),

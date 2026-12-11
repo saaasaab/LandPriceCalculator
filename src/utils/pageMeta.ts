@@ -430,6 +430,19 @@ export const PAGE_META: Record<string, PageMetaConfig> = {
       },
     ],
   ),
+  [routes.STIPPLE]: calculator(
+    routes.STIPPLE,
+    "How Do You Turn a Picture into Stippled Ink?",
+    "Turn a picture into a field of ink dots. Darker tones gather more of them. Density, dot size, and contrast stay in the browser.",
+    "Stipple converts a photograph into an ink-dot drawing. Darker tones collect more dots. Adjust density, dot size, contrast, and ink color, then download a PNG. The picture is processed in the browser and is not uploaded.",
+    [
+      {
+        question: "Does Stipple upload my picture?",
+        answer:
+          "No. The picture is read and drawn in the browser. It is not sent to a server.",
+      },
+    ],
+  ),
   [routes.SUBDIVISION_GENERATOR]: calculator(
     routes.SUBDIVISION_GENERATOR,
     "How Do You Lay Out a Residential Subdivision on a Parcel?",

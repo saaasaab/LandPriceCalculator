@@ -34,6 +34,7 @@ const SitePlanDesigner = React.lazy(() => import('./pages/SiteplanDesigner/SiteP
 const CutFillCalculator = React.lazy(() => import('./pages/CutFillCalculator/CutFillCalculator'));
 const TopologyAnalysis = React.lazy(() => import('./pages/TopologyAnalysis/TopologyAnalysis'));
 const SubdivisionGenerator = React.lazy(() => import('./pages/SubdivisionGenerator/SubdivisionGenerator'));
+const Stipple = React.lazy(() => import('./pages/Stipple/Stipple'));
 
 
 
@@ -157,6 +158,7 @@ export function AppRouter() {
               <Route path={routes.COMPLETION} element={<Completion />} />
               <Route path={routes.SIGN_UP} element={<Pricing />} />
               <Route path={routes.TERMS} element={<Terms />} />
+              <Route path={routes.STIPPLE} element={<Stipple />} />
 
               <Route path="*" element={<NotFound />} />
               {/* <Route path="/contact" element={<Contact />} /> */}
